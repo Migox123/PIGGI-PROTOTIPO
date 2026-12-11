@@ -1,0 +1,17 @@
+{# Fila reutilizable de la tabla de solicitudes (misma estructura del prototipo) #}
+{% macro fila_solicitud(s, c, empleado, mostrar_empleado=false, acciones=none) %}
+<tr>
+  <td><strong>{{ s.codigo }}</strong></td>
+  {% if mostrar_empleado %}<td>{{ empleado.nombre }}<br><span class="muted">{{ empleado.cargo }}</span></td>{% endif %}
+  <td>{{ s.fecha|fecha_larga }}<br><span class="muted">{{ s.hora_inicio|hora12 }} – {{ s.hora_fin|hora12 }}</span></td>
+  <td>{{ c.total_horas|horas }}<br><span class="muted">{{ c.tipos }}</span></td>
+  <td>{{ s.motivo }}{% if s.comentario %}<br><span class="muted">💬 {{ s.comentario }}</span>{% endif %}</td>
+  <td style="white-space:nowrap"><strong>{{ (s.valor_aprobado if s.valor_aprobado is not none else c.total)|pesos }}</strong></td>
+  <td><span class="estado {{ s.estado.value }}">{{ s.estado.value }}</span></td>
+  {% if acciones %}<td>{{ acciones }}</td>{% endif %}
+</tr>
+{% endmacro %}
+
+{% macro encabezado(mostrar_empleado=false, accion=false) %}
+<thead><tr><th>ID</th>{% if mostrar_empleado %}<th>Empleado</th>{% endif %}<th>Fecha y horario</th><th>Horas</th><th>Motivo</th><th>Valor</th><th>Estado</th>{% if accion %}<th>Acción</th>{% endif %}</tr></thead>
+{% endmacro %}

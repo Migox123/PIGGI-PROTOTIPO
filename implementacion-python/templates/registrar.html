@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="dos-col">
+  <div class="tarjeta">
+    <h3>Nueva solicitud de horas extras</h3>
+    <form method="post" id="form-horas" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>Fecha en que se trabajó<input type="date" name="fecha" id="h-fecha" max="{{ hoy }}" value="{{ formulario.fecha }}" required></label>
+      <div class="fila">
+        <label>Hora de inicio<input type="time" name="hora_inicio" id="h-inicio" value="{{ formulario.hora_inicio }}" required></label>
+        <label>Hora de fin<input type="time" name="hora_fin" id="h-fin" value="{{ formulario.hora_fin }}" required></label>
+      </div>
+      <label>Motivo o actividad realizada<textarea name="motivo" id="h-motivo" rows="3" placeholder="Ej.: cierre de incidentes, inventario, atención a cliente…" required>{{ formulario.motivo }}</textarea></label>
+      <div id="h-avisos"></div>
+      <button type="submit" class="btn btn-primario">Enviar a aprobación</button>
+    </form>
+  </div>
+  <div class="tarjeta">
+    <h3>Cálculo automático</h3>
+    <div id="h-preview" class="resumen-calculo"><span class="muted">Ingresa el horario para ver el cálculo.</span></div>
+    <p class="muted" style="margin-top:12px">Salario base {{ usuario.salario|pesos }} · hora ordinaria = salario ÷ {{ config.DIVISOR_MENSUAL }}.
+      Si la hora de fin es menor que la de inicio, Piggi entiende que el turno pasó al día siguiente. Jornada nocturna desde las 7:00 p. m. (Ley 2466 de 2025).</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>Piggi.iniciarCalculoEnVivo("{{ url_for('api_calcular') }}");</script>{% endblock %}

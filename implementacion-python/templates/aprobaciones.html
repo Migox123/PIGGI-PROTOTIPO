@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fila_solicitud, encabezado %}
+{% block contenido %}
+<div class="tarjeta"><h3>Pendientes por revisar ({{ pendientes|length }})</h3>
+  <div class="tabla-scroll"><table>
+    {{ encabezado(true, true) }}
+    <tbody>
+      {% for s, c, e in pendientes %}
+        {% set botones %}<div class="acciones">
+          <button class="btn btn-exito btn-peq" data-revisar="{{ s.id }}" data-accion="aprobar" data-codigo="{{ s.codigo }}" data-resumen="{{ e.nombre }} · {{ s.fecha|fecha_larga }} · {{ c.total_horas|horas }} · {{ c.total|pesos }}">Aprobar</button>
+          <button class="btn btn-peligro btn-peq" data-revisar="{{ s.id }}" data-accion="rechazar" data-codigo="{{ s.codigo }}" data-resumen="{{ e.nombre }} · {{ s.fecha|fecha_larga }} · {{ c.total_horas|horas }} · {{ c.total|pesos }}">Rechazar</button>
+        </div>{% endset %}
+        {{ fila_solicitud(s, c, e, true, botones) }}
+      {% else %}<tr><td colspan="8" class="vacio">No hay solicitudes pendientes 🎉</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+<div class="tarjeta"><h3>Historial revisado</h3>
+  <div class="tabla-scroll"><table>
+    {{ encabezado(true) }}
+    <tbody>
+      {% for s, c, e in revisadas %}{{ fila_solicitud(s, c, e, true) }}
+      {% else %}<tr><td colspan="7" class="vacio">Sin historial</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <form class="modal-caja" method="post" id="form-revision">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="accion" id="m-accion">
+    <h3 id="m-titulo"></h3>
+    <p class="muted" id="m-resumen"></p>
+    <label id="m-etiqueta">Comentario<textarea name="comentario" id="m-coment" rows="3"></textarea></label>
+    <div class="modal-pie">
+      <button type="button" class="btn btn-sec" id="m-cancelar">Cancelar</button>
+      <button type="submit" class="btn" id="m-ok"></button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script>Piggi.iniciarRevision("{{ url_for('revisar', solicitud_id=0) }}");</script>{% endblock %}

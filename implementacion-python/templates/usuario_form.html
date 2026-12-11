@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% set u = existente %}
+<div class="tarjeta" style="max-width:620px">
+  <h3>{{ 'Editar usuario' if u else 'Nuevo usuario' }}</h3>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Nombre completo<input name="nombre" id="u-nombre" value="{{ request.form.nombre or (u.nombre if u else '') }}"></label>
+    <label>Correo<input type="email" name="correo" id="u-correo" value="{{ request.form.correo or (u.correo if u else '') }}"></label>
+    <div class="fila">
+      <label>Rol<select name="rol">
+        {% for r in roles %}<option {{ 'selected' if (u and u.rol == r) }}>{{ r.value }}</option>{% endfor %}
+      </select></label>
+      <label>Salario mensual<input type="number" name="salario" min="{{ salario_minimo }}" step="1000" value="{{ request.form.salario or (u.salario if u else salario_minimo) }}"></label>
+    </div>
+    <div class="fila">
+      <label>Área<input name="area" value="{{ request.form.area or (u.area if u else 'Operaciones') }}"></label>
+      <label>Cargo<input name="cargo" id="u-cargo" value="{{ request.form.cargo or (u.cargo if u else '') }}"></label>
+    </div>
+    {% if u %}<label><input type="checkbox" name="activo" value="1" {{ 'checked' if u.activo }} style="display:inline;width:auto"> Usuario activo</label>
+    {% else %}<p class="muted">La contraseña inicial es <code>piggi123</code>; se guarda cifrada con scrypt.</p>{% endif %}
+    <div class="modal-pie">
+      <a class="btn btn-sec" style="text-decoration:none" href="{{ url_for('usuarios') }}">Cancelar</a>
+      <button class="btn btn-primario" id="u-guardar">Guardar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

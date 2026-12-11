@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+{% if usuario %}{{ super() }}{% else %}
+<section class="login"><div class="login-card"><h2>{{ titulo }}</h2><p>{{ mensaje }}</p>
+  <a class="btn btn-primario" style="text-decoration:none" href="{{ url_for('login') }}">Ir al inicio</a></div></section>
+{% endif %}
+{% endblock %}
+{% block contenido %}<div class="tarjeta"><h3>{{ titulo }}</h3><p>{{ mensaje }}</p>
+  <a class="btn btn-primario" style="text-decoration:none" href="{{ url_for('inicio') }}">Volver al inicio</a></div>{% endblock %}

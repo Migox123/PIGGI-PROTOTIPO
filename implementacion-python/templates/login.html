@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block cuerpo %}
+<section class="login">
+  <div class="login-card">
+    <div class="marca">
+      <div class="logo">P</div>
+      <div><h1>Piggi</h1><p>Gestión de horas extras</p></div>
+    </div>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <label>Correo electrónico
+        <input type="email" name="correo" id="login-correo" value="{{ correo }}" placeholder="nombre@empresa.co" required>
+      </label>
+      <label>Contraseña
+        <input type="password" name="clave" id="login-clave" placeholder="••••••••" required>
+      </label>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <button type="submit" class="btn btn-primario btn-bloque">Ingresar</button>
+    </form>
+    <div class="demo">
+      <p><strong>Usuarios de prueba</strong> (contraseña: <code>piggi123</code>)</p>
+      <button class="chip" data-demo="empleado@piggi.co">Empleado</button>
+      <button class="chip" data-demo="supervisor@piggi.co">Supervisor</button>
+      <button class="chip" data-demo="admin@piggi.co">Administrador</button>
+    </div>
+  </div>
+</section>
+{% endblock %}

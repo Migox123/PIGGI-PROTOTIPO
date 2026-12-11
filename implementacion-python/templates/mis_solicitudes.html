@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fila_solicitud, encabezado %}
+{% block contenido %}
+<div class="tarjeta">
+  <form class="filtros" method="get">
+    <select name="estado" onchange="this.form.submit()">
+      <option value="">Todos los estados</option>
+      {% for e in EstadoSolicitud %}<option {{ 'selected' if estado == e.value }}>{{ e.value }}</option>{% endfor %}
+    </select>
+  </form>
+  <div class="tabla-scroll"><table>
+    {{ encabezado() }}
+    <tbody>
+      {% for s, c, e in filas %}{{ fila_solicitud(s, c, e) }}
+      {% else %}<tr><td colspan="6" class="vacio">No hay solicitudes con ese filtro.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

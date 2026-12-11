@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <form class="filtros no-print" method="get">
+    <select name="mes" onchange="this.form.submit()">
+      {% for m in meses %}<option value="{{ m }}" {{ 'selected' if m == mes }}>{{ m }}</option>{% endfor %}
+    </select>
+    <select name="empleado" onchange="this.form.submit()">
+      <option value="">Todos los empleados</option>
+      {% for e in empleados %}<option value="{{ e.id }}" {{ 'selected' if e.id == empleado }}>{{ e.nombre }}</option>{% endfor %}
+    </select>
+    <button type="button" class="btn btn-primario btn-peq" onclick="window.print()">⬇ Exportar PDF</button>
+    <a class="btn btn-sec btn-peq" style="text-decoration:none" href="{{ url_for('nomina_csv', mes=mes) }}">⬇ Archivo para nómina (CSV)</a>
+  </form>
+  <div class="solo-print"><h2>Piggi · Reporte de horas extras aprobadas</h2>
+    <p>Periodo {{ mes }} · generado el {{ generado.strftime('%d/%m/%Y %H:%M') }}</p></div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Empleado</th><th>HED 25 %</th><th>HEN 75 %</th><th>HEDDF 115 %</th><th>HENDF 165 %</th><th>Total horas</th><th>Valor a pagar</th></tr></thead>
+    <tbody>
+      {% for f in filas %}
+        <tr><td>{{ f.empleado.nombre }}</td>
+          {% for tipo in ('HED', 'HEN', 'HEDDF', 'HENDF') %}<td>{{ f.horas_por_tipo[tipo]|horas }}</td>{% endfor %}
+          <td><strong>{{ f.total_horas|horas }}</strong></td><td><strong>{{ f.total_valor|pesos }}</strong></td></tr>
+      {% else %}<tr><td colspan="7" class="vacio">No hay horas aprobadas en este periodo.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p style="text-align:right;font-size:18px;margin:16px 4px 0">Total del periodo: <strong style="color:var(--primario)">{{ total|pesos }}</strong></p>
+</div>
+{% endblock %}

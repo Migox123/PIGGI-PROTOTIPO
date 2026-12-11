@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% set r = config.RECARGOS %}
+<div class="dos-col">
+  <div class="tarjeta"><h3>Parámetros de cálculo vigentes</h3>
+    <table><tbody>
+      <tr><td>Jornada máxima semanal</td><td><strong>{{ config.HORAS_SEMANALES }} horas</strong></td></tr>
+      <tr><td>Divisor mensual (valor hora)</td><td><strong>{{ config.DIVISOR_MENSUAL }}</strong></td></tr>
+      <tr><td>Jornada nocturna</td><td><strong>7:00 p. m. – 6:00 a. m.</strong></td></tr>
+      <tr><td>Hora extra diurna (HED)</td><td><strong>{{ (r.HED * 100)|round|int }} %</strong></td></tr>
+      <tr><td>Hora extra nocturna (HEN)</td><td><strong>{{ (r.HEN * 100)|round|int }} %</strong></td></tr>
+      <tr><td>Extra diurna dominical/festiva (HEDDF)</td><td><strong>{{ (r.HEDDF * 100)|round|int }} %</strong></td></tr>
+      <tr><td>Extra nocturna dominical/festiva (HENDF)</td><td><strong>{{ (r.HENDF * 100)|round|int }} %</strong></td></tr>
+      <tr><td>Límite de horas extra</td><td><strong>{{ config.LIMITE_DIARIO_HORAS_EXTRA }} diarias · {{ config.LIMITE_SEMANAL_HORAS_EXTRA }} semanales</strong></td></tr>
+    </tbody></table>
+  </div>
+  <div class="tarjeta"><h3>Festivos 2026 cargados</h3>
+    <p class="muted">{% for f in festivos %}{{ f|fecha_larga }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+    <div class="aviso" style="margin-top:12px">Los valores se leen del módulo <code>piggi/config.py</code>. Desde el 1 de julio de 2027 el recargo dominical y festivo sube al 100 % (Ley 2466 de 2025): solo hay que cambiar la constante <code>RECARGO_DOMINICAL_FESTIVO</code>.</div>
+  </div>
+</div>
+{% endblock %}

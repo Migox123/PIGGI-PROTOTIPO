@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Piggi · {{ titulo or 'Gestión de horas extras' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+{% block cuerpo %}
+  <section class="app">
+    <aside class="menu">
+      <div class="marca marca-menu">
+        <div class="logo">P</div>
+        <div><h1>Piggi</h1><p>Horas extras</p></div>
+      </div>
+      <nav>
+        {% for endpoint, icono, texto in menu %}
+          <a href="{{ url_for(endpoint) }}" class="{{ 'activo' if request.endpoint == endpoint or (endpoint == 'usuarios' and request.endpoint == 'editar_usuario') }}">
+            <span>{{ icono }}</span>{{ texto }}</a>
+        {% endfor %}
+      </nav>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token }}">
+        <button class="btn btn-salir btn-bloque">Cerrar sesión</button>
+      </form>
+    </aside>
+    <main>
+      <header class="barra">
+        <button id="btn-menu" class="btn-menu" aria-label="Menú">☰</button>
+        <h2>{{ titulo }}</h2>
+        <div class="barra-der">
+          <button id="btn-notif" class="campana" aria-label="Notificaciones">🔔
+            {% if notificaciones_nuevas %}<span id="notif-cont">{{ notificaciones_nuevas }}</span>{% endif %}
+          </button>
+          <div id="panel-notif" class="panel-notif" hidden>
+            {% for n in notificaciones %}
+              <div class="item {{ '' if n.leida else 'nueva' }}">{{ n.mensaje }}<small>{{ n.fecha.replace('T', ' ') }}</small></div>
+            {% else %}
+              <p class="vacio">No tienes notificaciones.</p>
+            {% endfor %}
+          </div>
+          <div class="perfil"><span class="avatar">{{ usuario.iniciales }}</span>
+            <div><strong>{{ usuario.nombre }}</strong><small>{{ usuario.rol.value }} · {{ usuario.area }}</small></div>
+          </div>
+        </div>
+      </header>
+      <div class="contenido">
+        {% block contenido %}{% endblock %}
+      </div>
+    </main>
+  </section>
+{% endblock %}
+
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% for categoria, mensaje in mensajes[-1:] %}
+    <div id="toast" class="toast {{ 'error' if categoria == 'error' }}">{{ mensaje }}</div>
+  {% endfor %}
+{% endwith %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

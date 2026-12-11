@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fila_solicitud, encabezado %}
+{% block contenido %}
+{% set es_empleado = usuario.rol == Rol.EMPLEADO %}
+<div class="tarjeta">
+  <h3 style="font-size:20px">Hola, {{ usuario.primer_nombre }} 👋</h3>
+  <p class="muted" style="margin:0">
+    {% if es_empleado %}Aquí ves el estado de tus horas extras y lo que te van a pagar.
+    {% elif usuario.rol == Rol.SUPERVISOR %}Estas son las solicitudes de tu equipo que esperan revisión.
+    {% else %}Resumen general de horas extras de la empresa.{% endif %}
+  </p>
+</div>
+<div class="grid-kpi">
+  <div class="kpi ambar"><span>Solicitudes pendientes</span><strong>{{ indicadores.pendientes }}</strong></div>
+  <div class="kpi verde"><span>Horas aprobadas</span><strong>{{ indicadores.horas_aprobadas|horas }}</strong></div>
+  <div class="kpi"><span>{{ 'Valor a pagar (aprobado)' if es_empleado else 'Valor aprobado del periodo' }}</span><strong>{{ indicadores.valor_aprobado|pesos }}</strong></div>
+  <div class="kpi azul"><span>Rechazadas</span><strong>{{ indicadores.rechazadas }}</strong></div>
+</div>
+<div class="tarjeta">
+  <h3>{{ 'Mis últimas solicitudes' if es_empleado else 'Últimas solicitudes registradas' }}</h3>
+  <div class="tabla-scroll"><table>
+    {{ encabezado(not es_empleado) }}
+    <tbody>
+      {% for s, c, e in filas %}{{ fila_solicitud(s, c, e, not es_empleado) }}
+      {% else %}<tr><td colspan="7" class="vacio">Sin registros</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if es_empleado %}<a class="btn btn-primario" style="display:inline-block;margin-top:14px;text-decoration:none" href="{{ url_for('registrar') }}">➕ Registrar horas extras</a>{% endif %}
+  {% if usuario.rol == Rol.SUPERVISOR and indicadores.pendientes %}<a class="btn btn-primario" style="display:inline-block;margin-top:14px;text-decoration:none" href="{{ url_for('aprobaciones') }}">Revisar pendientes</a>{% endif %}
+</div>
+{% endblock %}

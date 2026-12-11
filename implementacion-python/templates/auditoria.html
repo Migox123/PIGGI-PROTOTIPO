@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta"><h3>Registro de interacciones ({{ registros|length }})</h3>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th></tr></thead>
+    <tbody>
+      {% for a in registros %}
+      <tr><td>{{ a.fecha.replace('T', ' ') }}</td><td>{{ a.usuario }}</td><td>{{ a.rol }}</td><td><strong>{{ a.accion }}</strong></td><td>{{ a.detalle }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

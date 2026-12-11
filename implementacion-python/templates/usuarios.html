@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="tarjeta">
+  <div class="filtros"><a class="btn btn-primario btn-peq" style="text-decoration:none" href="{{ url_for('editar_usuario') }}">➕ Nuevo usuario</a></div>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Área / cargo</th><th>Salario</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for u in lista %}
+      <tr><td><strong>{{ u.nombre }}</strong></td><td>{{ u.correo }}</td><td>{{ u.rol.value }}</td>
+        <td>{{ u.area }}<br><span class="muted">{{ u.cargo }}</span></td><td>{{ u.salario|pesos }}</td>
+        <td><span class="estado {{ 'Aprobada' if u.activo else 'Rechazada' }}">{{ 'Activo' if u.activo else 'Inactivo' }}</span></td>
+        <td><a class="btn btn-sec btn-peq" style="text-decoration:none" href="{{ url_for('editar_usuario', usuario_id=u.id) }}">Editar</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
